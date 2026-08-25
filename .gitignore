@@ -1,0 +1,39 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.class
+
+# PyInstaller / Build output
+build/
+dist/
+*.manifest
+*.spec.bak
+
+# Installer / Packaging output
+*.deb
+*.dmg
+*.exe
+*.zip
+*.tar.gz
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE & Text Editor Files
+.idea/
+.vscode/
+.vs/
+*.swp
+*.swo
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs & Temporary Scratch Files
+*.log
+scratch/
