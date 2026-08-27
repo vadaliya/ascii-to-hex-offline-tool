@@ -98,7 +98,7 @@ class AsciiToHexOfflineTool(tk.Tk):
 
         # Quick Charset
         tk.Label(self.tf_left, text="Charset:", font=("Segoe UI", 9, "bold")).pack(side="left", padx=(2, 2))
-        self.quick_cs_combo = ttk.Combobox(self.tf_left, textvariable=self.state_vars["charset"], values=ALL_CHARSETS, width=12, state="readonly")
+        self.quick_cs_combo = ttk.Combobox(self.tf_left, textvariable=self.state_vars["charset"], values=ALL_CHARSETS, width=18, state="readonly")
         self.quick_cs_combo.pack(side="left", padx=(0, 8))
         self.quick_cs_combo.bind("<<ComboboxSelected>>", lambda e: self._on_settings_changed())
 
@@ -124,6 +124,15 @@ class AsciiToHexOfflineTool(tk.Tk):
             padx=10, pady=4, cursor="hand2"
         )
         self.settings_toggle_btn.pack(side="left", padx=6)
+
+        # Encoding Table Viewer Button
+        self.viewer_btn = tk.Button(
+            self.tf_right, text="📖 ASCII Table",
+            command=self.open_encoding_viewer, relief="flat",
+            bg="#2E7D32", fg="white", font=("Segoe UI", 9, "bold"),
+            padx=10, pady=4, cursor="hand2"
+        )
+        self.viewer_btn.pack(side="left", padx=4)
 
         # Dark Mode Toggle Button
         self.mode_btn = tk.Button(
@@ -187,6 +196,13 @@ class AsciiToHexOfflineTool(tk.Tk):
             self.canvas.itemconfig(self.canvas_window, width=event.width)
 
     def _on_mousewheel(self, event):
+        # Prevent mouse wheel scrolling main canvas when scrolling inside modal/toplevel windows
+        if event.widget and hasattr(event.widget, "winfo_toplevel"):
+            try:
+                if event.widget.winfo_toplevel() != self:
+                    return
+            except Exception:
+                pass
         if event.num == 4:
             self.canvas.yview_scroll(-1, "units")
         elif event.num == 5:
@@ -312,6 +328,11 @@ class AsciiToHexOfflineTool(tk.Tk):
         self.clipboard_clear()
         self.clipboard_append(raw)
         messagebox.showinfo("Copied", "Text copied to clipboard!")
+
+    def open_encoding_viewer(self):
+        from encoding_viewer import EncodingTableViewerWindow
+        win = EncodingTableViewerWindow(self, dark_mode=self.dark_mode)
+        win.grab_set()
 
     def toggle_dark_mode(self):
         self.dark_mode = not self.dark_mode
