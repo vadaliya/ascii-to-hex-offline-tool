@@ -99,7 +99,7 @@ jobs:
           Section: utils
           Priority: optional
           Architecture: amd64
-          Maintainer: Bhargav Vadaliya <developer@example.com>
+          Maintainer: Bhargav Vadaliya <vadaliyabhargav2007@gmail.com>
           Description: Free offline ASCII to Hex and text converter tool.
           EOF
 

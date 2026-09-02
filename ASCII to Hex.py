@@ -309,6 +309,8 @@ class AsciiToHexOfflineTool(tk.Tk):
                 card.set_text(val)
         except ValueError as err:
             messagebox.showerror("Conversion Error", str(err))
+        except Exception as err:
+            messagebox.showerror("Conversion Error", f"An unexpected error occurred: {err}")
 
     def _on_card_text_changed(self, source_format):
         if self.state_vars["live_preview"].get():

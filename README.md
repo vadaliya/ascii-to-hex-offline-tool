@@ -2,7 +2,8 @@
 
 [![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://github.com/)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue.svg)](https://github.com/vadaliya/ascii-to-hex-offline-tool/releases)
+[![Latest Release](https://img.shields.io/github/v/release/vadaliya/ascii-to-hex-offline-tool?color=orange)](https://github.com/vadaliya/ascii-to-hex-offline-tool/releases)
 
 A powerful, privacy-first offline desktop application for real-time text and byte conversions. Convert **ASCII / ANSI Text**, **Hexadecimal**, **Binary**, **BASE64**, **Decimal**, **ROT13**, **URL Encoded**, and **HTML Entities** instantly with support for over 50 text character sets and advanced encoding parameters.
 
@@ -37,8 +38,8 @@ A powerful, privacy-first offline desktop application for real-time text and byt
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/your-username/ascii-to-hex-converter.git
-   cd ascii-to-hex-converter
+   git clone https://github.com/vadaliya/ascii-to-hex-offline-tool.git
+   cd ascii-to-hex-offline-tool
    ```
 
 2. Run the application:
@@ -67,13 +68,14 @@ dist/ASCII to Hex.exe
 ## 📁 Repository Architecture
 
 ```
-ASCII-to-HEX/
-├── ASCII to Hex.py      # Main application entry point & responsive window management
-├── config.py            # Encodings, themes, color palettes, and default configurations
-├── converters.py        # Core transformation engines, Python codecs, and validation rules
-├── ui_components.py     # Custom Tkinter CardFrame and SettingsPanel widgets
-├── ASCII to Hex.spec   # PyInstaller build specification file
-└── ASCII_to_HEX.ico     # Application icon asset
+ascii-to-hex-offline-tool/
+├── ASCII to Hex.py       # Main application entry point & responsive window management
+├── config.py             # Encodings, themes, color palettes, and default configurations
+├── converters.py         # Core transformation engines, Python codecs, and validation rules
+├── ui_components.py      # Custom Tkinter CardFrame and SettingsPanel widgets
+├── encoding_viewer.py    # Interactive ASCII & extended encoding table viewer window
+├── ASCII to Hex.spec    # PyInstaller build specification file
+└── ASCII_to_HEX.ico      # Application icon asset
 ```
 
 ---

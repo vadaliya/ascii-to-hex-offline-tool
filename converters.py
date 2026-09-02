@@ -90,9 +90,9 @@ class ConverterEngine:
         """Clean hex input according to options and return bytes."""
         clean_hex = cls.clean_hex_input(
             raw_hex,
-            accept_0x=options.get("accept_0x_prefix", True),
+            accept_0x_prefix=options.get("accept_0x_prefix", True),
             accept_x_escape=options.get("accept_x_escape", True),
-            accept_percent=options.get("accept_percent_escape", True),
+            accept_percent_escape=options.get("accept_percent_escape", True),
             allow_separators=options.get("allow_separators", True),
             strict_validation=options.get("strict_validation", False),
             ignore_non_hex=options.get("ignore_non_hex", False),
