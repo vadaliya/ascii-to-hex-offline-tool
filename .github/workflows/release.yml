@@ -21,10 +21,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install PyInstaller
+      - name: Install PyInstaller & PySide6
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller
+          pip install pyinstaller PySide6
 
       - name: Extract Tag Version
         id: get_version
@@ -64,9 +64,9 @@ jobs:
       - name: Install Dependencies & PyInstaller
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-tk dpkg
+          sudo apt-get install -y dpkg
           python -m pip install --upgrade pip
-          pip install pyinstaller
+          pip install pyinstaller PySide6
 
       - name: Extract Tag Version
         id: get_version
@@ -77,20 +77,20 @@ jobs:
 
       - name: Build Linux Binary
         run: |
-          pyinstaller --onefile --windowed --name "ascii-to-hex" "ASCII to Hex.py"
+          pyinstaller "ASCII to Hex.spec" --noconfirm
 
       - name: Package Linux .deb & .tar.gz
         run: |
           mkdir -p release_assets
           TAR_NAME="ascii-to-hex-${VERSION}-linux-x64.tar.gz"
-          tar -czvf "release_assets/${TAR_NAME}" -C dist ascii-to-hex
+          tar -czvf "release_assets/${TAR_NAME}" -C dist "ASCII to Hex"
 
           # Create Debian package structure (.deb)
           RAW_VER=$(echo "${VERSION}" | sed 's/^v//')
           DEB_DIR="ascii-to-hex_${RAW_VER}_amd64"
           mkdir -p "${DEB_DIR}/usr/local/bin"
           mkdir -p "${DEB_DIR}/DEBIAN"
-          cp dist/ascii-to-hex "${DEB_DIR}/usr/local/bin/"
+          cp "dist/ASCII to Hex" "${DEB_DIR}/usr/local/bin/ascii-to-hex"
           chmod +x "${DEB_DIR}/usr/local/bin/ascii-to-hex"
 
           cat << EOF > "${DEB_DIR}/DEBIAN/control"
@@ -125,7 +125,7 @@ jobs:
       - name: Install PyInstaller
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller
+          pip install pyinstaller PySide6
 
       - name: Extract Tag Version
         id: get_version

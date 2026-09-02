@@ -69,14 +69,20 @@ dist/ASCII to Hex.exe
 
 ```
 ascii-to-hex-offline-tool/
-├── ASCII to Hex.py       # Main application entry point & responsive window management
-├── config.py             # Encodings, themes, color palettes, and default configurations
-├── converters.py         # Core transformation engines, Python codecs, and validation rules
-├── ui_components.py      # Custom Tkinter CardFrame and SettingsPanel widgets
-├── encoding_viewer.py    # Interactive ASCII & extended encoding table viewer window
-├── ASCII to Hex.spec    # PyInstaller build specification file
-└── ASCII_to_HEX.ico      # Application icon asset
+├── ASCII to Hex.py           # Main application entry point & responsive window management (PySide6)
+├── config.py                 # Encodings, themes, neon color palettes, and default configurations
+├── converters.py             # Core transformation engines, Python codecs, and validation rules
+├── pyside_components.py      # Custom PySide6 PanelWidget, SettingsDrawer, and QSS style sheets
+├── pyside_encoding_viewer.py # Interactive ASCII & extended encoding table viewer dialog
+├── ASCII to Hex.spec        # PyInstaller build specification file
+└── ASCII_to_HEX.ico          # Application icon asset
 ```
+
+---
+
+## 🙏 Inspiration & Credits
+
+This tool was inspired by the popular web utility [asciitohex.com](https://www.asciitohex.com/) — reimagined as a modern, privacy-first, 100% offline desktop application with dark obsidian aesthetics, multi-encoding support, and real-time omni-directional conversion.
 
 ---
 

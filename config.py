@@ -3,14 +3,14 @@ Configuration and constants for ASCII to Hex converter tool.
 """
 
 FIELDS_DATA = [
-    {"label": "Text (ASCII / ANSI)", "bg_light": "#FFF9C4", "bg_dark": "#B8621B"},
-    {"label": "Binary", "bg_light": "#C3FDB8", "bg_dark": "#053220"},
-    {"label": "Hexadecimal", "bg_light": "#B2EBF2", "bg_dark": "#166678"},
-    {"label": "BASE64", "bg_light": "#EBDDE2", "bg_dark": "#670D2F"},
-    {"label": "Decimal", "bg_light": "#CFECEC", "bg_dark": "#046582"},
-    {"label": "ROT13", "bg_light": "#FDD7FD", "bg_dark": "#C060A1"},
-    {"label": "URL Encoded", "bg_light": "#E1F5FE", "bg_dark": "#19386D"},
-    {"label": "HTML Entities", "bg_light": "#B9F6CA", "bg_dark": "#2E4F4F"}
+    {"label": "Text (ASCII / ANSI)", "accent": "#3B82F6", "bg_light": "#FFF9C4", "bg_dark": "#B8621B"},
+    {"label": "Binary", "accent": "#10B981", "bg_light": "#C3FDB8", "bg_dark": "#053220"},
+    {"label": "Hexadecimal", "accent": "#A855F7", "bg_light": "#B2EBF2", "bg_dark": "#166678"},
+    {"label": "BASE64", "accent": "#EF4444", "bg_light": "#EBDDE2", "bg_dark": "#670D2F"},
+    {"label": "Decimal", "accent": "#F59E0B", "bg_light": "#CFECEC", "bg_dark": "#046582"},
+    {"label": "ROT13", "accent": "#F43F5E", "bg_light": "#FDD7FD", "bg_dark": "#C060A1"},
+    {"label": "URL Encoded", "accent": "#06B6D4", "bg_light": "#E1F5FE", "bg_dark": "#19386D"},
+    {"label": "HTML Entities", "accent": "#65A30D", "bg_light": "#B9F6CA", "bg_dark": "#2E4F4F"}
 ]
 
 CHARSET_GROUPS = {
