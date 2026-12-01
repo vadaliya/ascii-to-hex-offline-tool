@@ -7,7 +7,7 @@ and screen-resolution aware responsive font scaling.
 
 import os
 import sys
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QSettings
 from PySide6.QtGui import QIcon, QFont, QCursor
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout,
@@ -45,6 +45,7 @@ class AsciiToHexApp(QMainWindow):
         self.default_font_size = get_recommended_font_size()
 
         # Window state
+        self.settings = QSettings("AsciiToHex", "AsciiToHexOfflineTool")
         self.is_dark = True
         self.auto_clear = False
         self.active_source_field = None
@@ -52,12 +53,14 @@ class AsciiToHexApp(QMainWindow):
         self.current_cols = 4
 
         self.setup_ui()
-        self.apply_theme()
 
-        # Initialize window size to ~90% screen size
+        # Initialize window size to ~90% screen size (overridden if saved geometry exists)
         screen = QApplication.primaryScreen().geometry()
         self.resize(int(screen.width() * 0.90), int(screen.height() * 0.88))
         self.setMinimumSize(850, 600)
+
+        self.load_settings()
+        self.apply_theme()
 
     def setup_ui(self):
         # Central widget
@@ -324,6 +327,29 @@ class AsciiToHexApp(QMainWindow):
 
     def _on_auto_clear_changed(self, state):
         self.auto_clear = (state == Qt.Checked or state == 2)
+        self.save_settings()
+
+    def _sync_quick_controls(self, opts: dict):
+        """Synchronize top navbar quick controls with SettingsDrawer options."""
+        self.quick_cs_combo.blockSignals(True)
+        self.quick_cs_combo.setCurrentText(opts["charset"])
+        self.quick_cs_combo.blockSignals(False)
+
+        self.quick_hex_combo.blockSignals(True)
+        hex_idx = self.quick_hex_combo.findData(opts["hex_format"])
+        if hex_idx >= 0:
+            self.quick_hex_combo.setCurrentIndex(hex_idx)
+        self.quick_hex_combo.blockSignals(False)
+
+        self.quick_font_size_combo.blockSignals(True)
+        size_idx = self.settings_drawer.font_size_combo.currentIndex()
+        if 0 <= size_idx < self.quick_font_size_combo.count():
+            self.quick_font_size_combo.setCurrentIndex(size_idx)
+        self.quick_font_size_combo.blockSignals(False)
+
+        self.live_cb.blockSignals(True)
+        self.live_cb.setChecked(bool(opts.get("live_preview", False)))
+        self.live_cb.blockSignals(False)
 
     def _on_settings_changed(self):
         opts = self.get_options()
@@ -335,17 +361,8 @@ class AsciiToHexApp(QMainWindow):
         for panel in self.panels.values():
             panel.apply_panel_theme(self.is_dark, font_family=font_family, font_size=font_size)
 
-        # Sync quick controls
-        self.quick_cs_combo.blockSignals(True)
-        self.quick_cs_combo.setCurrentText(opts["charset"])
-        self.quick_cs_combo.blockSignals(False)
-
-        # Sync quick font size
-        self.quick_font_size_combo.blockSignals(True)
-        size_idx = self.settings_drawer.font_size_combo.currentIndex()
-        if 0 <= size_idx < self.quick_font_size_combo.count():
-            self.quick_font_size_combo.setCurrentIndex(size_idx)
-        self.quick_font_size_combo.blockSignals(False)
+        self._sync_quick_controls(opts)
+        self.save_settings()
 
         if self.active_source_field and self.panels[self.active_source_field].get_text():
             self.convert(self.active_source_field)
@@ -390,6 +407,7 @@ class AsciiToHexApp(QMainWindow):
     def toggle_theme(self):
         self.is_dark = not self.is_dark
         self.apply_theme()
+        self.save_settings()
 
     def apply_theme(self):
         self.setStyleSheet(get_app_stylesheet(self.is_dark))
@@ -442,6 +460,46 @@ class AsciiToHexApp(QMainWindow):
         for panel in self.panels.values():
             panel.clear_panel()
         self.active_source_field = None
+
+    def load_settings(self):
+        """Load persisted user preferences and window geometry from QSettings."""
+        self.is_dark = self.settings.value("ui/is_dark", True, type=bool)
+        self.auto_clear = self.settings.value("ui/auto_clear", False, type=bool)
+
+        self.auto_clear_cb.blockSignals(True)
+        self.auto_clear_cb.setChecked(self.auto_clear)
+        self.auto_clear_cb.blockSignals(False)
+
+        defaults = self.settings_drawer.get_options()
+        loaded = {}
+        for key, default_val in defaults.items():
+            if isinstance(default_val, bool):
+                loaded[key] = self.settings.value(f"options/{key}", default_val, type=bool)
+            elif isinstance(default_val, int):
+                loaded[key] = self.settings.value(f"options/{key}", default_val, type=int)
+            else:
+                loaded[key] = self.settings.value(f"options/{key}", default_val, type=str)
+
+        self.settings_drawer.set_options(loaded)
+        self._sync_quick_controls(self.get_options())
+
+        geometry = self.settings.value("ui/geometry")
+        if geometry:
+            self.restoreGeometry(geometry)
+
+    def save_settings(self):
+        """Persist all user preferences and window geometry to QSettings."""
+        self.settings.setValue("ui/is_dark", self.is_dark)
+        self.settings.setValue("ui/auto_clear", self.auto_clear)
+        self.settings.setValue("ui/geometry", self.saveGeometry())
+
+        for key, val in self.get_options().items():
+            self.settings.setValue(f"options/{key}", val)
+        self.settings.sync()
+
+    def closeEvent(self, event):
+        self.save_settings()
+        super().closeEvent(event)
 
 def main():
     app = QApplication(sys.argv)

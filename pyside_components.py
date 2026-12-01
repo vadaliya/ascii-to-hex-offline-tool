@@ -4,7 +4,7 @@ Includes PanelWidget, SettingsDrawer, SwitchToggle, and QSS stylesheet generator
 screen-resolution responsive font scaling, and light/dark theme support.
 """
 
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Qt, Signal, QSize, QTimer
 from PySide6.QtGui import QFont, QCursor, QColor
 from PySide6.QtWidgets import (
     QWidget, QFrame, QVBoxLayout, QHBoxLayout, QLabel,
@@ -478,6 +478,10 @@ class PanelWidget(QFrame):
         self.font_family = font_family
         self.font_size = font_size
 
+        self._copy_timer = QTimer(self)
+        self._copy_timer.setSingleShot(True)
+        self._copy_timer.timeout.connect(lambda: self.copy_btn.setText("📋 COPY"))
+
         self.setup_ui()
         self.apply_panel_theme(self.is_dark, self.font_family, self.font_size)
 
@@ -593,6 +597,8 @@ class PanelWidget(QFrame):
     def copy_to_clipboard(self):
         clipboard = QApplication.clipboard()
         clipboard.setText(self.get_text())
+        self.copy_btn.setText("Copied!")
+        self._copy_timer.start(2000)
 
 
 class SettingsDrawer(QFrame):
@@ -774,3 +780,62 @@ class SettingsDrawer(QFrame):
             "ignore_non_hex": self.ignore_non_hex_cb.isChecked(),
             "odd_hex_action": self.odd_hex_combo.currentText()
         }
+
+    def set_options(self, opts: dict):
+        """Restore settings drawer controls without triggering redundant change signals."""
+        widgets = [
+            self.charset_combo, self.font_family_combo, self.font_size_combo,
+            self.hex_format_combo, self.hex_case_combo, self.byte_sep_combo,
+            self.line_sep_combo, self.bytes_per_line_spin, self.live_preview_cb,
+            self.line_by_line_cb, self.final_newline_cb, self.strict_cb,
+            self.prefix_0x_cb, self.x_escape_cb, self.percent_cb,
+            self.separators_cb, self.ignore_non_hex_cb, self.odd_hex_combo
+        ]
+        for w in widgets:
+            w.blockSignals(True)
+        try:
+            if "charset" in opts:
+                self.charset_combo.setCurrentText(opts["charset"])
+            if "font_family" in opts:
+                self.font_family_combo.setCurrentText(opts["font_family"])
+            if "font_size" in opts:
+                idx = self.font_size_combo.findData(int(opts["font_size"]))
+                if idx >= 0:
+                    self.font_size_combo.setCurrentIndex(idx)
+            if "hex_format" in opts:
+                idx = self.hex_format_combo.findData(opts["hex_format"])
+                if idx >= 0:
+                    self.hex_format_combo.setCurrentIndex(idx)
+            if "hex_case" in opts:
+                self.hex_case_combo.setCurrentText(opts["hex_case"])
+            if "byte_separator" in opts:
+                idx = self.byte_sep_combo.findData(opts["byte_separator"])
+                if idx >= 0:
+                    self.byte_sep_combo.setCurrentIndex(idx)
+            if "line_separator" in opts:
+                self.line_sep_combo.setCurrentText(opts["line_separator"])
+            if "bytes_per_line" in opts:
+                self.bytes_per_line_spin.setValue(int(opts["bytes_per_line"]))
+            if "live_preview" in opts:
+                self.live_preview_cb.setChecked(bool(opts["live_preview"]))
+            if "process_line_by_line" in opts:
+                self.line_by_line_cb.setChecked(bool(opts["process_line_by_line"]))
+            if "insert_final_newline" in opts:
+                self.final_newline_cb.setChecked(bool(opts["insert_final_newline"]))
+            if "strict_validation" in opts:
+                self.strict_cb.setChecked(bool(opts["strict_validation"]))
+            if "accept_0x_prefix" in opts:
+                self.prefix_0x_cb.setChecked(bool(opts["accept_0x_prefix"]))
+            if "accept_x_escape" in opts:
+                self.x_escape_cb.setChecked(bool(opts["accept_x_escape"]))
+            if "accept_percent_escape" in opts:
+                self.percent_cb.setChecked(bool(opts["accept_percent_escape"]))
+            if "allow_separators" in opts:
+                self.separators_cb.setChecked(bool(opts["allow_separators"]))
+            if "ignore_non_hex" in opts:
+                self.ignore_non_hex_cb.setChecked(bool(opts["ignore_non_hex"]))
+            if "odd_hex_action" in opts:
+                self.odd_hex_combo.setCurrentText(opts["odd_hex_action"])
+        finally:
+            for w in widgets:
+                w.blockSignals(False)

@@ -9,7 +9,7 @@ import html
 import html.entities
 import sys
 import unicodedata
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont, QCursor
 from PySide6.QtWidgets import (
     QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
@@ -365,7 +365,7 @@ class CharacterInspectorDialog(QDialog):
                         color: #0F172A;
                     }
                 """)
-            btn.clicked.connect(lambda checked, text=val_t: self._copy(text))
+            btn.clicked.connect(lambda checked, text=val_t, b=btn: self._copy(text, b))
             grid.addWidget(btn, r, 2)
 
         layout.addLayout(grid)
@@ -406,8 +406,15 @@ class CharacterInspectorDialog(QDialog):
         close_btn.clicked.connect(self.accept)
         layout.addWidget(close_btn, alignment=Qt.AlignCenter)
 
-    def _copy(self, text):
+    def _copy(self, text, btn=None):
         QApplication.clipboard().setText(text)
+        if btn is not None:
+            btn.setText("Copied!")
+            if not hasattr(btn, "_reset_timer"):
+                btn._reset_timer = QTimer(btn)
+                btn._reset_timer.setSingleShot(True)
+                btn._reset_timer.timeout.connect(lambda b=btn: b.setText("Copy"))
+            btn._reset_timer.start(2000)
 
 
 class PySideEncodingViewer(QDialog):

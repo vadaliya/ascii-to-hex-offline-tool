@@ -10,6 +10,7 @@ dist/
 *.spec.bak
 
 # Installer / Packaging output
+release_assets/
 *.deb
 *.dmg
 *.exe
@@ -37,3 +38,5 @@ Desktop.ini
 # Logs & Temporary Scratch Files
 *.log
 scratch/
+
+refrence_website/
